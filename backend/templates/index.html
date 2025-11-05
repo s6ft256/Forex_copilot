@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Forex Copilot — UI</title>
+    <style>
+      body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;margin:24px}
+      input,select{padding:8px;margin-right:8px}
+      button{padding:8px}
+      pre{background:#f7f7f7;padding:12px;border-radius:6px}
+    </style>
+  </head>
+  <body>
+    <h1>Forex Copilot — UI</h1>
+    <p>Enter a symbol (e.g. <code>EURUSD</code> or <code>EUR/USD</code>) and get a quick quote or recommendation.</p>
+
+    <div>
+      <input id="symbol" placeholder="EURUSD" value="EURUSD" />
+      <label for="risk">Risk</label>
+      <select id="risk">
+        <option value="low">low</option>
+        <option value="medium" selected>medium</option>
+        <option value="high">high</option>
+      </select>
+      <button id="btnQuote">Get Quote</button>
+      <button id="btnRec">Get Recommendation</button>
+    </div>
+
+    <h3>Result</h3>
+    <pre id="out">No request yet.</pre>
+
+    <script>
+      const out = document.getElementById('out')
+      const q = (s) => encodeURIComponent(s)
+      document.getElementById('btnQuote').onclick = async () => {
+        const symbol = document.getElementById('symbol').value
+        out.textContent = 'Loading...'
+        try {
+          const r = await fetch(`/api/ui/quote?symbol=${q(symbol)}`)
+          const j = await r.json()
+          out.textContent = JSON.stringify(j, null, 2)
+        } catch (e) { out.textContent = String(e) }
+      }
+      document.getElementById('btnRec').onclick = async () => {
+        const symbol = document.getElementById('symbol').value
+        const risk = document.getElementById('risk').value
+        out.textContent = 'Loading...'
+        try {
+          const r = await fetch(`/api/ui/recommendation?symbol=${q(symbol)}&risk=${q(risk)}`)
+          const j = await r.json()
+          out.textContent = JSON.stringify(j, null, 2)
+        } catch (e) { out.textContent = String(e) }
+      }
+    </script>
+  </body>
+</html>
